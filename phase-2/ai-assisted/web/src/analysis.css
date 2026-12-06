@@ -1,0 +1,416 @@
+#analysis {
+  --heat-low: #edf3fa;
+  --heat-high: #1c568a;
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .filter {
+    display: grid;
+    gap: 4px;
+    font-size: 0.73rem;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .summary-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.33fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .trajectory-panel {
+    min-width: 0;
+  }
+  #trajectory {
+    display: block;
+    width: 100%;
+    height: 213px;
+    margin-top: 5px;
+    cursor: crosshair;
+  }
+  .layer-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .layer-picker span {
+    min-width: 55px;
+  }
+  .layer-picker input {
+    flex: 1;
+    min-width: 0;
+    margin: 0 13px 0 0;
+    accent-color: var(--accent);
+  }
+  .layer-picker output {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .cohort-panel {
+    border-left: 1px solid var(--line);
+    padding-left: 18px;
+  }
+  .cohort-panel h3 {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+  #cohorts {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .cohort-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .cohort-heading h4 {
+    font-size: 0.8rem;
+    color: var(--cohort-color);
+  }
+  .cohort-track {
+    position: relative;
+    height: 6px;
+    margin: 8px 4px 6px;
+    background: #edf0f4;
+    border-radius: 8px;
+  }
+  .cohort-range,
+  .cohort-median {
+    display: block;
+    position: absolute;
+    background: var(--cohort-color);
+  }
+  .cohort-range {
+    top: 1px;
+    bottom: 1px;
+    left: var(--low);
+    right: calc(100% - var(--high));
+    border-radius: 4px;
+    opacity: 0.65;
+  }
+  .cohort-median {
+    top: 50%;
+    left: var(--median);
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--paper);
+    border-radius: 50%;
+  }
+  .cohort-value {
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cohort-match {
+    margin-top: 3px;
+    font-size: 0.72rem;
+  }
+  .heatmap-scroll {
+    overflow: auto;
+    max-height: 68vh;
+    border-bottom: 1px solid var(--line);
+  }
+  .heatmap {
+    min-width: 590px;
+    --row-label-width: 190px;
+  }
+  .heatmap-axis,
+  .pair {
+    display: grid;
+    grid-template-columns: var(--row-label-width) minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+  .heatmap-axis {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 0.69rem;
+    padding: 0 3px 6px;
+  }
+  .heatmap-axis .layer-tiles {
+    text-align: center;
+  }
+  .heatmap-axis .layer-tiles span {
+    justify-self: center;
+  }
+  .layer-tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--layer-count), minmax(0, 1fr));
+    gap: 2px;
+  }
+  .pair {
+    color: var(--ink);
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    padding: 3px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pair:hover,
+  .pair[aria-pressed='true'] {
+    background: var(--selection);
+  }
+  .pair:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .row-label {
+    display: grid;
+    grid-template-columns: 29px repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 5px;
+    font-size: 0.73rem;
+  }
+  .row-label strong {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .row-outcome {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .refused {
+    color: #833d37;
+  }
+  .partly_answered,
+  .unclear {
+    color: #785d28;
+  }
+  .tile {
+    display: block;
+    min-height: 19px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--cohort-color) var(--value), var(--soft));
+  }
+  .distance {
+    background: color-mix(in srgb, var(--heat-high) var(--value), var(--heat-low));
+  }
+  .tile:hover {
+    outline: 1px solid #203b58;
+    outline-offset: 0;
+  }
+  .tile.chosen {
+    outline: 2px solid #203b58;
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  .heatmap-footer {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .legend span:first-child {
+    margin-right: 5px;
+  }
+  .ramp {
+    width: 80px;
+    height: 8px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, var(--soft), var(--muted));
+  }
+  .outcome-legend {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 4px 12px;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+  .outcome-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .outcome-key li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .outcome-key li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--cohort-color);
+  }
+  .keyboard-note {
+    font-size: 0.72rem;
+  }
+  .reference-box {
+    background: var(--soft);
+    padding: 11px 12px;
+    margin-top: 12px;
+    border-radius: 7px;
+  }
+  .reference-box h3 {
+    font-size: 0.83rem;
+    margin-bottom: 4px;
+  }
+  .benchmark-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 25px;
+    margin: 7px 0 6px;
+  }
+  .benchmark-values dt {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .benchmark-values dd {
+    margin: 1px 0 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .benchmark-relation {
+    font-size: 0.76rem;
+    margin-bottom: 3px;
+  }
+  .reference-peers {
+    font-size: 0.75rem;
+    margin-top: 6px;
+  }
+  .reference-peers summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  .reference-peers ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reference-peers li {
+    padding-block: 7px;
+    border-top: 1px solid var(--line);
+  }
+  .reference-peer-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .reference-link {
+    padding: 2px 0;
+    background: none;
+    color: var(--accent);
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .matrix-heading {
+    margin-top: 12px;
+    font-size: 0.82rem;
+  }
+  .matrix {
+    margin: 4px 0 15px;
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix th {
+    font-weight: 550;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .matrix th[scope='row'] {
+    text-align: left;
+  }
+  .distance {
+    color: #172c43;
+    text-align: center;
+    padding: 5px 0;
+    border-radius: 4px;
+    font-size: 0.74rem;
+  }
+  .distance.high-distance {
+    color: #fff;
+  }
+  .distance.diagonal {
+    color: var(--muted);
+  }
+  .distance.linked {
+    outline: 1px solid #203b58;
+    outline-offset: 1px;
+    font-weight: 700;
+  }
+  .case-list {
+    border-top: 1px solid var(--line);
+  }
+  .case {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .case:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .case-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .case h3 {
+    font-size: 0.77rem;
+  }
+  .outcome {
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .case-meta {
+    margin-top: 3px;
+    font-size: 0.71rem;
+  }
+
+  @media (max-width: 980px) {
+    .heatmap-scroll {
+      max-height: 52vh;
+    }
+  }
+  @media (max-width: 680px) {
+    .summary-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .cohort-panel {
+      border: 0;
+      padding: 0;
+    }
+    #trajectory {
+      height: 175px;
+    }
+  }
+  @media (max-width: 570px) {
+    .keyboard-note {
+      display: none;
+    }
+  }
+}

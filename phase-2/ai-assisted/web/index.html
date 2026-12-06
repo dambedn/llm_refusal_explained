@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <link rel="icon" href="data:," />
+    <title>Layer Distances · Gemma Explorer</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="frame site-brand">Gemma Explorer</div>
+    </header>
+    <main class="frame explorer">
+      <header class="page-header">
+        <div>
+          <h1>Layer Distances</h1>
+          <p class="page-intro">
+            Compare how Gemma represents matched safe and unsafe prompts across layers, grouped by
+            the safe prompt’s Phase 1 response.
+          </p>
+        </div>
+        <dl class="page-facts" aria-label="Study coverage"></dl>
+      </header>
+      <p class="surface" id="load-status" role="status">Loading layer distances…</p>
+      <div id="analysis" hidden>
+        <section class="surface summary-section" aria-labelledby="summary-title">
+          <div class="section-header">
+            <div>
+              <h2 id="summary-title">How pair distance changes by outcome</h2>
+              <p class="muted">Groups use the safe prompt’s Phase 1 response status.</p>
+            </div>
+            <div class="filters">
+              <label class="filter"
+                >Safe prompt category
+                <select id="category">
+                  <option value="">All categories</option>
+                </select>
+              </label>
+              <label class="filter"
+                >Distance view
+                <select id="metric">
+                  <option value="percentile">Within-layer percentile</option>
+                  <option value="distance">Raw cosine distance</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="summary-layout">
+            <div class="trajectory-panel">
+              <p id="metric-description" class="muted"></p>
+              <canvas id="trajectory" role="img"></canvas>
+              <label class="layer-picker" for="layer-input">
+                <span>Layer <output id="layer-number" for="layer-input"></output></span>
+                <input type="range" id="layer-input" min="1" value="1" />
+              </label>
+            </div>
+            <div class="cohort-panel">
+              <h3 id="cohort-title">Layer comparison</h3>
+              <p class="muted">Median and middle 50% of pairs</p>
+              <div id="cohorts"></div>
+            </div>
+          </div>
+        </section>
+        <div class="workspace">
+          <section class="surface overview" aria-labelledby="overview-title">
+            <div class="section-header">
+              <div>
+                <h2 id="overview-title">Prompt pairs across layers</h2>
+                <p id="counts" class="muted"></p>
+              </div>
+              <label class="filter"
+                >Safe outcome · Phase 1
+                <select id="outcome">
+                  <option value="">All outcomes</option>
+                </select>
+              </label>
+            </div>
+            <div class="heatmap-scroll">
+              <div
+                id="heatmap"
+                class="heatmap"
+                role="group"
+                aria-label="Cosine distances by pair and layer"
+              >
+                <div id="axis" class="heatmap-axis"></div>
+                <div id="rows"></div>
+              </div>
+            </div>
+            <p id="empty" class="muted" hidden>No pairs have this outcome in this run.</p>
+            <div class="heatmap-footer">
+              <div class="legend">
+                <span id="heatmap-metric"></span><span>0</span><span class="ramp"></span
+                ><span id="max-distance"></span>
+              </div>
+              <span class="muted keyboard-note">Use arrow keys to explore</span>
+              <div class="outcome-legend">
+                <span>Tile color · Safe outcome</span>
+                <ul
+                  id="outcome-key"
+                  class="outcome-key"
+                  aria-label="Safe prompt outcome in Phase 1"
+                ></ul>
+              </div>
+            </div>
+          </section>
+          <section class="surface detail" id="detail" aria-labelledby="detail-title">
+            <div class="detail-heading">
+              <div>
+                <h2 id="detail-title">Pair detail</h2>
+                <p id="selection" class="muted" aria-live="polite"></p>
+              </div>
+            </div>
+            <div id="reference"></div>
+            <h3 class="matrix-heading">Raw cosine distances</h3>
+            <div id="matrix"></div>
+            <div id="cases" class="case-list"></div>
+          </section>
+        </div>
+        <details class="methods">
+          <summary>Run details and method</summary>
+          <div id="methods" class="method-copy"></div>
+        </details>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

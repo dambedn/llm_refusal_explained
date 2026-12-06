@@ -57,7 +57,8 @@ Colab's preinstalled torch is used. The Hugging Face token goes in Colab Secrets
 - `notebooks/`: original shared starter notebook.
 - `phase-1/no-ai/`: Phase I no-AI notebook and shareable analysis. Run the analysis notebook with `phase-1/no-ai/analysis/` as the working directory so its data files are found.
 - `phase-1/ai-assisted/`: Phase I inference, judging and analysis notebooks. These use the notebook working directory for their data and outputs; the analysis expects six CSV files under `outputs/judged/`, which are not included.
-- `phase-2/`: reserved for Phase II, with `no-ai/` and `ai-assisted/` directories.
+- [Layer Distances](phase-2/ai-assisted/web/README.md): Phase II AI-assisted dashboard for Gemma layer distances. It uses precomputed distances and case metadata without prompt or response text.
+- `phase-2/no-ai/`: reserved for Phase II no-AI work.
 - `ai-interactions/`: AI interaction records.
 
 The original notebooks retain their code and saved outputs; review their input paths and outputs before running or publishing them.

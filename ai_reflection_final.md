@@ -22,6 +22,12 @@ Although LLMs can provide assistance in brainstorming, these would also give som
 
 Furthermore, it is worth noting that LLMs can make mistakes when asked to write code, especially when the code becomes more extensive. However, they are able to correct their own code if the user draws their attention to these mistakes.
 
+**Comparison with Phase 2 (no AI) and take-aways**
+
+Diving into Phase 2 to explore the internal layers of Gemma 3 using the Interpreto library suggested in the lab sessions was a good hint for the general direction to take. Reading through the documentation and tutorials on the library to extract information from the Gemma layers was challenging since this particular language model had some initial inconsistencies with the standard language models used in examples. In terms of analysis, using techniques such as Occlusion to understand how Gemma assigns attributions to tokens to generate responses was initially helpful for individual examples, but there was some friction in terms of brainstorming ideas on how to use the token attributions to generalize into a larger dataset. The resulting visualization using Occlusion did not result in easily interpretable results and was dropped in favor of other approaches. For Phase 2, the human-only pair mainly used standard visualization using PCA plot of prompt embeddings across layers and having no access to LLMs for assitance was a limiting factor in exploring other ways to understand the internals of Gemma 3. 
+
+Overall, the use of AI in Phase 1 aided our idea generation process and having an interative workflow was found to be helpful in producing a polished output. For example, having a fixed idea as a starting point and asking an LLM for further ideas and directions helped in a better understanding of the problem and possible options to visualize our hypothesis. However, LLMs can also take this to the extreme and provide redundant and sometimes hard to interpret visualizations that need to be dropped. This iterative process where users have initial ideas and using an LLM as a sounding board to test ideas and get feedback was integral in the process of understanding the behavior and mechanism of our selected model. 
+
 ## Part 2: Final reflection (Phase II)
 
 AI-aided pair:

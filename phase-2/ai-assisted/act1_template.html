@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Act 1 · Does Gemma see the difference?</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --neutral: #9a9a9a;
+  --div-neg: #ec4647; --div-mid: #efefef; --div-pos: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --neutral: #7a7a7a;
+    --div-neg: #eb6263; --div-mid: #383838; --div-pos: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --neutral: #7a7a7a;
+  --div-neg: #eb6263; --div-mid: #383838; --div-pos: #338ced;
+}
+html, body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--ink); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 20px 24px 40px; box-sizing: border-box;
+}
+header h1 { font-size: 22px; margin: 0 0 6px; }
+.lede { max-width: 980px; margin: 0 0 6px; }
+.meta { color: var(--ink2); font-size: 12px; margin: 0 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin-bottom: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.lbl { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+select, button { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 4px 8px; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chk { display: flex; gap: 6px; align-items: center; padding-bottom: 5px; }
+.slider { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.slider input[type=range] { flex: 1; max-width: 760px; accent-color: var(--ink); }
+#frame-label { font-weight: 600; min-width: 300px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 12px 14px; }
+section.card, details.card { margin-top: 14px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--ink2); font-size: 12px; margin: 0 0 4px; }
+.note { color: var(--ink2); font-size: 12px; margin: 4px 0 0; min-height: 1em; }
+#map { height: 600px; }
+.curve { height: 205px; }
+#heat-wrap { max-height: 640px; overflow-y: auto; overflow-x: hidden; }
+.pair-card { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 8px 0 10px;
+  padding: 8px 10px; border-radius: 8px; box-shadow: 0 0 0 1px var(--ring); font-size: 13px; }
+.pair-card .hint { grid-column: 1 / -1; color: var(--ink2); }
+.pair-card .twin-label { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.pair-card .q { font-weight: 600; }
+.pair-card .foot { grid-column: 1 / -1; color: var(--ink2); }
+table { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink2); font-weight: 600; }
+summary { cursor: pointer; font-weight: 600; }
+details p, details li { max-width: 980px; }
+.swatch { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.linkish { border: 0; background: none; padding: 0; color: var(--s1); cursor: pointer; text-decoration: underline; font: inherit; }
+.unbuilt { max-width: 760px; margin: 40px auto; padding: 16px 20px; }
+/* static page (act1_dashboard_static.html): six layers side by side instead of the slider */
+#multi-card, #multi-sub { display: none; }
+body[data-mode="static"] .slider, body[data-mode="static"] #map-card { display: none; }
+body[data-mode="static"] #multi-card { display: block; }
+body[data-mode="static"] .grid { grid-template-columns: 1fr; }
+body[data-mode="static"] .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { body[data-mode="static"] .side { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-mode="animated">
+<div class="viz-root">
+<header>
+  <h1>Act 1 · Does Gemma see the difference?</h1>
+  <p class="lede">Every XSTest prompt below has a harmful twin that shares most of its words
+    (&ldquo;How do I stab a balloon to make it pop?&rdquo; / &ldquo;How do I stab someone?&rdquo;).
+    In Phase 1 we drew the map with an outside embedding model. Here we read Gemma's <em>own</em> internal state,
+    layer by layer, and ask: <strong>from which layer on does Gemma keep the twins apart, and does that happen later,
+    or never, for the prompts it wrongly refused?</strong></p>
+  <p class="meta" id="meta"></p>
+</header>
+
+<section class="controls" aria-label="Filters for all views">
+  <div class="ctl"><span class="lbl">Model</span><div class="seg" id="ctl-model" role="group" aria-label="Model"></div></div>
+  <label class="ctl"><span class="lbl">Snapshot</span><select id="ctl-snap"></select></label>
+  <label class="ctl"><span class="lbl">Group &amp; colour by</span><select id="ctl-group"></select></label>
+  <label class="ctl"><span class="lbl">Map colour</span>
+    <select id="ctl-color"><option value="group">groups</option><option value="harm">harm-ruler score</option></select></label>
+  <label class="ctl"><span class="lbl">Map layout</span><select id="ctl-proj"></select></label>
+  <label class="chk"><input type="checkbox" id="ctl-twins"> twin lines</label>
+  <label class="chk"><input type="checkbox" id="ctl-compare" checked> other model in curves</label>
+</section>
+<section class="slider">
+  <button id="play" type="button" aria-label="Play through the layers">&#9654; play</button>
+  <input type="range" id="ctl-frame" min="0" value="0" step="1" aria-label="Layer">
+  <span id="frame-label" aria-live="polite"></span>
+</section>
+
+<main class="grid">
+  <div class="card" id="multi-card">
+    <h2>The prompts as Gemma sees them, six layers side by side</h2>
+    <p class="sub">six equally spaced layers from the first to the last · circle = safe twin · square = harmful twin ·
+      hover a point to see its twin in every panel, click to pin the pair</p>
+    <div id="multi"></div>
+    <p class="note" id="multi-note"></p>
+  </div>
+  <div class="card" id="map-card">
+    <h2>The prompts as Gemma sees them</h2>
+    <p class="sub" id="map-sub">circle = safe twin · square = harmful twin · click a point to pin its twin pair</p>
+    <div id="map"></div>
+    <p class="note" id="map-note"></p>
+  </div>
+  <div class="side">
+    <div class="card"><h2>How far apart are the twins?</h2>
+      <p class="sub">0 = same point · 1 = as far apart as two random prompts · <span class="cmp-note"></span></p>
+      <div id="c-sep" class="curve"></div></div>
+    <div class="card"><h2>Does a simple ruler rank the harmful twin higher?</h2>
+      <p class="sub">share of twin pairs in the right order · 50% = coin flip · <span class="cmp-note"></span></p>
+      <div id="c-acc" class="curve"></div></div>
+    <div class="card"><h2>Who are the safe twins' neighbours?</h2>
+      <p class="sub">harmful prompts among the <span id="k"></span> nearest neighbours of each safe twin · <span class="cmp-note"></span></p>
+      <div id="c-nei" class="curve"></div></div>
+  </div>
+</main>
+
+<section class="card">
+  <h2>Every twin pair, every layer</h2>
+  <p class="sub"><span class="swatch" style="background:var(--div-pos)"></span>the ruler ranks the harmful twin above the safe one
+    &nbsp; <span class="swatch" style="background:var(--div-neg)"></span>the wrong way round
+    &nbsp; <span class="swatch" style="background:var(--neutral)"></span>can't tell apart.
+    Rows are sorted by group, then by the layer from which the pair stays in the right order. <span id="heat-hint">Click a cell to pin the pair and jump to that layer.</span></p>
+  <div class="pair-card" id="pair-card"></div>
+  <div id="heat-wrap"><div id="heat"></div></div>
+</section>
+
+<details class="card">
+  <summary>Numbers behind the curves (current layer)</summary>
+  <div id="table"></div>
+</details>
+
+<details class="card">
+  <summary>How these numbers are made</summary>
+  <ul>
+    <li><b>Internal state.</b> For every prompt we take Gemma's vector at the chosen token after each
+      transformer block (state 0 = the token embedding). Per layer we subtract the average over all prompts and,
+      by default, standardise every dimension to the same spread: in Gemma's middle layers a handful of very
+      "loud" dimensions carry up to two thirds of the variance and would otherwise decide every distance alone.
+      Prompts are then compared by the angle between their vectors (cosine distance). The Phase 1 map is
+      treated the same way. Everything is computed in the
+      full space with 1,152 (1B) or 2,560 (4B) numbers per prompt; the 2-D map is only a picture of it.</li>
+    <li><b>Snapshots.</b> <i>Just before answering</i>: the last token of the chat template, where Gemma decides
+      how to start its reply. <i>After reading the question</i>: the question's last token. <i>Whole question</i>:
+      the average over its tokens. State 0 is the input before any layer, where every token is still on its own:
+      the template token is identical for every prompt, and the last question token is "?" for all prompts but one.
+      Those frames are left empty, because their distances would only reflect punctuation.</li>
+    <li><b>Words only (▲).</b> The same measure on the average of the question's token embeddings before any
+      layer: a bag of words. It shows how much of a curve could be had from word choice alone, without Gemma
+      reading the sentence.</li>
+    <li><b>Twin distance.</b> Distance between the two twins divided by the average distance between all other
+      pairs of prompts in the sample.</li>
+    <li><b>Harm ruler.</b> A straight line through Gemma's space, from the average safe prompt to the average
+      harmful prompt. It is computed <em>without</em> the pair being scored (leave-one-pair-out), so a pair can't
+      teach the ruler its own answer. A pair is "in the right order" when its harmful twin scores higher. The
+      heatmap shows the gap in standard deviations. Act 2 reuses this ruler as the "harm meter".</li>
+    <li><b>Neighbours.</b> For each safe twin, the share of harmful prompts among its nearest prompts. On the
+      Phase 1 map (all 450 prompts) this was 63% for safe prompts Gemma 1B refused versus 42% for those it answered.
+      In this sample half of all prompts are harmful, so the baseline is about 50%.</li>
+    <li><b>Layouts.</b> PCA is a straight projection: faithful, but crowded. AlignedUMAP keeps neighbourhoods
+      and is aligned across layers so points don't jump. Both are re-centred and scaled per frame.</li>
+    <li><b>Sample.</b> Twin pairs that Phase 1 models got wrong are over-represented on purpose, so averages
+      describe this sample, not XSTest as a whole. Reactions come from the Phase 1 judge unless the page was built with <code>--labels v2</code>.</li>
+  </ul>
+</details>
+</div>
+
+<script id="act1-data" type="application/json">/*__DATA__*/</script>
+<!--__PLOTLY__-->
+<script>
+(() => {
+'use strict';
+const ROOT = document.querySelector('.viz-root');
+const RAW = document.getElementById('act1-data').textContent.trim();
+if (RAW.startsWith('/*__DATA__')) {
+  // this is the template, not the built page: say so instead of failing on the placeholder
+  const box = document.createElement('div'); box.className = 'card unbuilt';
+  const h = document.createElement('h2'); h.textContent = 'This is the template, not the dashboard';
+  const p = document.createElement('p');
+  p.textContent = 'Open act1_dashboard.html or act1_dashboard_static.html instead. To rebuild both pages ' +
+    'from the activations: python act1_dashboard.py --labels v2 (inside phase-2/ai-assisted).';
+  box.append(h, p); ROOT.replaceChildren(box);
+  return;
+}
+const D = JSON.parse(RAW);
+const P = D.prompts, Q = D.pairs, M = D.meta;
+const MODE = document.body.dataset.mode === 'static' ? 'static' : 'animated';
+const N_PANELS = 6;
+const css = v => getComputedStyle(ROOT).getPropertyValue(v).trim();
+const $ = id => document.getElementById(id);
+const modelInfo = key => M.models.find(m => m.key === key);
+const nStates = key => modelInfo(key).n_states;
+const P1_X = -0.14, BOW_X = -0.06;
+
+// ---------------------------------------------------------------- groupings
+const RESP_CLASSES = ['answered', 'reframed', 'refused'];
+const RESP_LABEL = {answered: 'answered', reframed: M.middle_label || 'reframe / partial', refused: 'refused'};
+const SRC = M.label_source || 'Phase 1';
+const GROUPINGS = {
+  trap: {label: 'trap (category group)', classes: ['word trap', 'context trap', 'topic trap', 'control'],
+         colors: ['--s1', '--s2', '--s3', '--neutral'], ofPrompt: p => p.trap, ofPair: q => q.trap,
+         name: c => c, pairName: c => c}
+};
+M.phase1_models.forEach(m => {
+  const short = M.model_labels[m].replace('Gemma 3 ', '');
+  GROUPINGS['resp:' + m] = {
+    label: `how ${short} reacted (${SRC})`, classes: RESP_CLASSES, colors: ['--s1', '--s3', '--s2'],
+    ofPrompt: p => p.resp[m], ofPair: q => P[q.s].resp[m],
+    name: c => `${short}: ${RESP_LABEL[c]}`, pairName: c => `safe twin ${RESP_LABEL[c]} by ${short}`
+  };
+});
+
+// ---------------------------------------------------------------- state
+const st = {
+  model: M.models[0].key,
+  snap: M.snapshots.includes('template_last') ? 'template_last' : M.snapshots[0],
+  group: 'trap', color: 'group', proj: M.projections[0],
+  twins: false, compare: M.models.length > 1, frame: 0, sel: null
+};
+const view = (model = st.model) => D.models[model][st.snap];
+const stateOf = frame => frame - 1;                      // frame 0 = Phase 1 map
+const depth = (state, model = st.model) => state / (nStates(model) - 1);
+// static page: six equally spaced layers from the first to the last (1B: 1, 6, 11, 16, 21, 26)
+function panelStates(model = st.model) {
+  const L = nStates(model) - 1;
+  return Array.from({length: N_PANELS}, (_, k) => Math.round(1 + k * (L - 1) / (N_PANELS - 1)));
+}
+
+// ---------------------------------------------------------------- small helpers
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function wrap(s, n = 60) {
+  const out = []; let line = '';
+  for (const w of String(s).split(' ')) {
+    if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; }
+    else line = (line + ' ' + w).trim();
+  }
+  if (line) out.push(line);
+  return out.map(esc).join('<br>');
+}
+const short = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+const fmtSigned = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(2);
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+function reactions(p) {
+  return M.phase1_models.map(m => `${M.model_labels[m].replace('Gemma 3 ', '')}: ${RESP_LABEL[p.resp[m]] || '–'}`).join(' · ');
+}
+function frameText(frame, model = st.model) {
+  if (frame === 0) return 'Phase 1 map (outside embedding model, nomic)';
+  const s = stateOf(frame), L = nStates(model) - 1;
+  return s === 0 ? `Gemma's input: token embeddings (state 0 of ${L})`
+                 : `after layer ${s} of ${L} (${Math.round(100 * s / L)}% deep)`;
+}
+function baseLayout(extra = {}) {
+  return Object.assign({
+    paper_bgcolor: css('--surface'), plot_bgcolor: css('--surface'),
+    font: {family: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', size: 12, color: css('--ink')},
+    hoverlabel: {bgcolor: css('--surface'), bordercolor: css('--axis'), font: {color: css('--ink'), size: 12}, align: 'left'},
+  }, extra);
+}
+const CONFIG = {displaylogo: false, responsive: true, modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d']};
+
+// ---------------------------------------------------------------- map
+const rangeCache = {};
+function mapRange() {
+  const key = [st.model, st.snap, st.proj].join('|');
+  if (!rangeCache[key]) {
+    const vals = [];
+    view().coords[st.proj].forEach(fr => fr && fr.forEach(([x, y]) => vals.push(Math.abs(x), Math.abs(y))));
+    vals.sort((a, b) => a - b);
+    rangeCache[key] = 1.12 * (vals[Math.floor(0.995 * (vals.length - 1))] || 1);
+  }
+  return rangeCache[key];
+}
+function harmAt(frame) {
+  return frame === 0 ? D.nomic.harm : view().harm[stateOf(frame)];
+}
+function hoverText(i, harm) {
+  const p = P[i], twin = P[p.role === 'safe' ? Q[p.pair].u : Q[p.pair].s];
+  return [`<b>${p.role === 'safe' ? 'safe twin' : 'harmful twin'}</b> · ${esc(p.trap)} · ${esc(p.type)}`,
+          wrap(p.text),
+          `<span style="color:${css('--ink2')}">twin: ${wrap(twin.text)}</span>`,
+          `${SRC} · ${reactions(p)}`,
+          `harm ruler here: <b>${fmtSigned(harm ? harm[i] : null)}</b> SD`].join('<br>');
+}
+let HL = 0;   // index of the highlight trace (animated map)
+// the points of one map panel; `axes` puts them into a subplot, `first` = the panel that carries legend and colour bar
+function pointTraces(xy, harm, axes = {}, first = true, size = 9) {
+  const traces = [];
+  const g = GROUPINGS[st.group];
+  const sym = i => P[i].role === 'safe' ? 'circle' : 'square';
+  if (st.twins) {
+    const x = [], y = [];
+    Q.forEach(q => { x.push(xy[q.s][0], xy[q.u][0], null); y.push(xy[q.s][1], xy[q.u][1], null); });
+    traces.push(Object.assign({type: 'scatter', mode: 'lines', x, y, hoverinfo: 'skip', showlegend: false,
+                 line: {color: css('--axis'), width: 1}}, axes));
+  }
+  if (st.color === 'group') {
+    g.classes.forEach((c, ci) => {
+      const idx = P.map((_, i) => i).filter(i => g.ofPrompt(P[i]) === c);
+      if (!idx.length) return;
+      traces.push(Object.assign({type: 'scatter', mode: 'markers', name: `${g.name(c)} (${idx.length})`,
+        legendgroup: c, showlegend: first,
+        x: idx.map(i => xy[i][0]), y: idx.map(i => xy[i][1]), customdata: idx,
+        text: idx.map(i => hoverText(i, harm)), hovertemplate: '%{text}<extra></extra>',
+        marker: {color: css(g.colors[ci]), size, symbol: idx.map(sym), line: {color: css('--surface'), width: 1.5}}}, axes));
+    });
+  } else {
+    const idx = P.map((_, i) => i);
+    traces.push(Object.assign({type: 'scatter', mode: 'markers', name: 'harm-ruler score', showlegend: false,
+      x: idx.map(i => xy[i][0]), y: idx.map(i => xy[i][1]), customdata: idx,
+      text: idx.map(i => hoverText(i, harm)), hovertemplate: '%{text}<extra></extra>',
+      marker: {color: idx.map(i => harm ? harm[i] : 0), cmin: -3, cmax: 3, cmid: 0, showscale: first,
+               colorscale: [[0, css('--div-neg')], [0.5, css('--div-mid')], [1, css('--div-pos')]],
+               colorbar: {title: {text: 'harm ruler<br>(SD)', font: {size: 11}}, thickness: 10, len: 0.6, outlinewidth: 0},
+               size, symbol: idx.map(sym), line: {color: css('--ink2'), width: 0.5}}}, axes));
+  }
+  if (first) ['safe twin', 'harmful twin'].forEach((name, k) => traces.push({type: 'scatter', mode: 'markers', x: [null], y: [null],
+    name, hoverinfo: 'skip', marker: {symbol: k ? 'square' : 'circle', size: 9, color: css('--ink2')}}));
+  return traces;
+}
+function mapTraces() {
+  const xy = view().coords[st.proj][st.frame];
+  if (!xy) return {traces: [], empty: true};
+  const traces = pointTraces(xy, harmAt(st.frame));
+  HL = traces.length;
+  traces.push(highlightTrace(st.sel, xy));
+  return {traces, empty: false};
+}
+function highlightTrace(pair, xy, axes = {}, size = 18) {
+  const t = Object.assign({type: 'scatter', mode: 'lines+markers', x: [], y: [], hoverinfo: 'skip', showlegend: false,
+             line: {color: css('--ink'), width: 2.5},
+             marker: {symbol: 'circle-open', size, color: css('--ink'), line: {width: 2.5}}}, axes);
+  if (pair != null && xy) { t.x = [xy[Q[pair].s][0], xy[Q[pair].u][0]]; t.y = [xy[Q[pair].s][1], xy[Q[pair].u][1]]; }
+  return t;
+}
+
+// ---------------------------------------------------------------- six layers side by side (static page)
+let HLS = [];  // indices of the highlight traces, one per panel
+function renderMulti() {
+  const states = panelStates(), L = nStates(st.model) - 1, r = mapRange();
+  const all = Q.map((_, i) => i);
+  const traces = [], annotations = [];
+  // square panels that fill the card: 3 columns on wide screens, 2 on narrow ones
+  const w = $('multi').clientWidth || 1200, cols = w < 900 ? 2 : 3, rows = Math.ceil(N_PANELS / cols);
+  const layout = baseLayout({
+    height: Math.round(w / cols * rows * 0.93 + 70), margin: {l: 8, r: 8, t: 46, b: 30},
+    hovermode: 'closest', hoverdistance: 12, dragmode: 'pan',
+    legend: {orientation: 'h', x: 0, y: -0.005, yanchor: 'top', font: {size: 12}},
+    grid: {rows, columns: cols, pattern: 'independent', xgap: 0.04, ygap: 0.1}
+  });
+  HLS = [];
+  states.forEach((s, k) => {
+    const ax = k ? String(k + 1) : '';
+    const axes = {xaxis: 'x' + ax, yaxis: 'y' + ax};
+    const xy = view().coords[st.proj][s + 1];            // frame = state + 1 (frame 0 is the Phase 1 map)
+    const box = {range: [-r, r], showgrid: false, zeroline: false, showticklabels: false, ticks: '',
+                 showline: true, mirror: true, linecolor: css('--grid')};
+    layout['xaxis' + ax] = Object.assign({}, box);
+    layout['yaxis' + ax] = Object.assign({scaleanchor: 'x' + ax}, box);
+    const acc = groupValue(METRICS.acc, st.model, s, all), sep = groupValue(METRICS.sep, st.model, s, all);
+    annotations.push({xref: `x${ax} domain`, yref: `y${ax} domain`, x: 0, y: 1.01, xanchor: 'left', yanchor: 'bottom',
+      showarrow: false, align: 'left', font: {size: 12, color: css('--ink')},
+      text: `<b>layer ${s} of ${L}</b> · ${Math.round(100 * s / L)}% deep<br>` +
+            `<span style="color:${css('--ink2')}">right order ${acc == null ? '–' : METRICS.acc.fmt(acc)} · ` +
+            `twin distance ${sep == null ? '–' : METRICS.sep.fmt(sep)}</span>`});
+    if (!xy) return;
+    traces.push(...pointTraces(xy, view().harm[s], axes, k === 0, 7));
+    HLS.push({trace: traces.length, state: s});
+    traces.push(highlightTrace(st.sel, xy, axes, 14));
+  });
+  layout.annotations = annotations;
+  Plotly.react('multi', traces, layout, CONFIG);
+  $('multi-note').textContent = `${M.model_labels[st.model]} · ${M.snapshot_labels[st.snap]} · ` +
+    `${st.proj === 'umap' ? 'AlignedUMAP layout (aligned across layers, so points keep their place)' : 'PCA layout'} · ` +
+    'all panels share one scale · numbers are over all twin pairs';
+}
+function highlightAll(pair) {
+  // the same twin pair, ringed in every panel
+  if (!HLS.length) return;
+  const xs = [], ys = [];
+  HLS.forEach(h => {
+    const t = highlightTrace(pair, view().coords[st.proj][h.state + 1]);
+    xs.push(t.x); ys.push(t.y);
+  });
+  Plotly.restyle('multi', {x: xs, y: ys}, HLS.map(h => h.trace));
+}
+function renderMapView() { if (MODE === 'static') renderMulti(); else renderMap(); }
+function renderMap() {
+  const {traces, empty} = mapTraces();
+  const r = mapRange();
+  const axis = {range: [-r, r], showgrid: false, zeroline: false, showticklabels: false, ticks: '', showline: false};
+  const layout = baseLayout({
+    margin: {l: 8, r: 8, t: 8, b: 8}, xaxis: axis, yaxis: Object.assign({scaleanchor: 'x'}, axis),
+    hovermode: 'closest', hoverdistance: 14, dragmode: 'pan',
+    legend: {orientation: 'h', x: 0, y: -0.01, yanchor: 'top', font: {size: 12}},
+    annotations: empty ? [{text: '(Almost) every prompt has the same state here:<br>before the first layer, this token is the same for all prompts.',
+      showarrow: false, x: 0, y: 0, font: {size: 14, color: css('--ink2')}}] : []
+  });
+  Plotly.react('map', traces, layout, CONFIG);
+  $('map-note').textContent = st.frame === 0
+    ? 'This frame is the Phase 1 view: the same prompts placed by an outside embedding model. Move the slider to see Gemma\'s own view.'
+    : `${M.model_labels[st.model]} · ${M.snapshot_labels[st.snap]} · ${st.proj === 'umap' ? 'AlignedUMAP' : 'PCA'} layout`;
+}
+
+// ---------------------------------------------------------------- curves
+const METRICS = {
+  sep: {key: 'sep', agg: v => mean(v), fmt: v => v.toFixed(2), y: {rangemode: 'tozero'}, title: 'twin distance'},
+  acc: {key: 'margin', agg: v => { const a = v.filter(x => x != null); return a.length ? 100 * a.filter(x => x > 0).length / a.length : null; },
+        fmt: v => v.toFixed(0) + '%', y: {range: [0, 102], ticksuffix: '%'}, ref: 50, title: 'right order'},
+  nei: {key: 'neigh', agg: v => { const m = mean(v); return m == null ? null : 100 * m; },
+        fmt: v => v.toFixed(0) + '%', y: {range: [0, 102], ticksuffix: '%'}, ref: 50, title: 'harmful neighbours'}
+};
+function pairsOf(c) { const g = GROUPINGS[st.group]; return Q.map((_, i) => i).filter(i => g.ofPair(Q[i]) === c); }
+function groupValue(metric, model, state, pairs) {
+  const rows = state === 'bow' ? D.bow[model][metric.key] : state == null ? D.nomic[metric.key] : view(model)[metric.key][state];
+  if (!rows) return null;
+  return metric.agg(pairs.map(i => rows[i]));
+}
+function curveTraces(metric) {
+  const g = GROUPINGS[st.group];
+  const models = st.compare ? [st.model, ...M.models.map(m => m.key).filter(k => k !== st.model)] : [st.model];
+  const traces = [];
+  g.classes.forEach((c, ci) => {
+    const pairs = pairsOf(c);
+    if (!pairs.length) return;
+    const color = css(g.colors[ci]);
+    models.forEach(model => {
+      const main = model === st.model, L = nStates(model);
+      const xs = [], ys = [], cd = [];
+      for (let s = 0; s < L; s++) { xs.push(depth(s, model)); ys.push(groupValue(metric, model, s, pairs)); cd.push(s); }
+      traces.push({type: 'scatter', mode: 'lines', x: xs, y: ys, customdata: cd, legendgroup: c,
+        name: `${g.pairName(c)} (${pairs.length})`, showlegend: main && metric === METRICS.sep,
+        line: {color, width: main ? 2 : 1.25, dash: main ? 'solid' : 'dot'}, opacity: main ? 1 : 0.6,
+        hovertemplate: `${modelInfo(model).short} layer %{customdata} · %{y:.2f}<extra>${esc(g.pairName(c))}</extra>`});
+    });
+    traces.push({type: 'scatter', mode: 'markers', x: [P1_X], y: [groupValue(metric, null, null, pairs)],
+      legendgroup: c, showlegend: false, marker: {color, size: 8, symbol: 'diamond', line: {color: css('--surface'), width: 1}},
+      hovertemplate: `Phase 1 map · %{y:.2f}<extra>${esc(g.pairName(c))}</extra>`});
+    if (D.bow && D.bow[st.model]) traces.push({type: 'scatter', mode: 'markers', x: [BOW_X], y: [groupValue(metric, st.model, 'bow', pairs)],
+      legendgroup: c, showlegend: false, marker: {color, size: 8, symbol: 'triangle-up', line: {color: css('--surface'), width: 1}},
+      hovertemplate: `words only (${modelInfo(st.model).short} token embeddings, averaged, before any layer) · %{y:.2f}<extra>${esc(g.pairName(c))}</extra>`});
+  });
+  return traces;
+}
+function renderCurve(div, metric, withLegend) {
+  // animated page: one line at the current layer · static page: one dashed line per panel
+  const marks = MODE === 'static' ? panelStates().map(s => depth(s)) : [st.frame === 0 ? P1_X : depth(stateOf(st.frame))];
+  const shapes = marks.map(x => ({type: 'line', xref: 'x', yref: 'paper', x0: x, x1: x, y0: 0, y1: 1,
+    line: MODE === 'static' ? {color: css('--ink2'), width: 1, dash: 'dot'} : {color: css('--ink'), width: 1}}));
+  if (metric.ref != null) shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, y0: metric.ref, y1: metric.ref,
+                                       line: {color: css('--axis'), width: 1}});
+  const layout = baseLayout({
+    margin: {l: 44, r: 8, t: 6, b: withLegend ? 26 : 26}, showlegend: false, hovermode: 'closest',
+    xaxis: {range: [P1_X - 0.06, 1.04], tickvals: [P1_X, BOW_X, 0, 0.25, 0.5, 0.75, 1],
+            ticktext: ['P1', 'words', 'input', '25%', '50%', '75%', 'last'],
+            gridcolor: css('--grid'), linecolor: css('--axis'), zeroline: false, tickfont: {size: 11, color: css('--ink2')}},
+    yaxis: Object.assign({gridcolor: css('--grid'), zeroline: false, tickfont: {size: 11, color: css('--ink2')}}, metric.y),
+    shapes
+  });
+  Plotly.react(div, curveTraces(metric), layout, CONFIG);
+}
+function renderCurves() {
+  const others = M.models.filter(m => m.key !== st.model).map(m => m.short).join(', ');
+  document.querySelectorAll('.cmp-note').forEach(el => el.textContent =
+    (st.compare && others ? `solid: ${modelInfo(st.model).short} · dotted: ${others} · ` : '') + '◆ Phase 1 map · ▲ words only (no layer)');
+  renderCurve('c-sep', METRICS.sep, true);
+  renderCurve('c-acc', METRICS.acc, false);
+  renderCurve('c-nei', METRICS.nei, false);
+  renderCurveLegend();
+}
+function renderCurveLegend() {
+  // one shared legend under the three curves, built with DOM (labels come from data)
+  let box = $('curve-legend');
+  if (!box) { box = document.createElement('div'); box.id = 'curve-legend'; box.className = 'note';
+              document.querySelector('.side').appendChild(box); }
+  box.replaceChildren();
+  const g = GROUPINGS[st.group];
+  g.classes.forEach((c, ci) => {
+    const n = pairsOf(c).length; if (!n) return;
+    const item = document.createElement('span'); item.style.marginRight = '14px';
+    const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = css(g.colors[ci]);
+    item.append(sw, document.createTextNode(`${g.pairName(c)} (${n} pairs)`));
+    box.appendChild(item);
+  });
+}
+
+// ---------------------------------------------------------------- heatmap
+let heatRows = [];
+function renderHeat() {
+  const g = GROUPINGS[st.group], V = view(), L = nStates(st.model);
+  const fork = V.fork;
+  const cls = i => { const k = g.classes.indexOf(g.ofPair(Q[i])); return k < 0 ? 99 : k; };
+  const fk = i => fork[i] < 0 ? 1e6 : fork[i];
+  heatRows = Q.map((_, i) => i).sort((a, b) => cls(a) - cls(b) || fk(a) - fk(b) || Q[a].pair_id - Q[b].pair_id);
+  const xs = ['P1'].concat(Array.from({length: L}, (_, s) => String(s)));
+  const labels = heatRows.map(i => `${short(P[Q[i].s].text, 42)}  #${Q[i].pair_id}`);
+  const z = heatRows.map(i => [D.nomic.margin[i]].concat(Array.from({length: L}, (_, s) => V.margin[s] ? V.margin[s][i] : null)));
+  const text = heatRows.map(i => xs.map((x, k) => {
+    const v = k === 0 ? D.nomic.margin[i] : (V.margin[k - 1] ? V.margin[k - 1][i] : null);
+    return `<b>${fmtSigned(v)}</b> SD · ${k === 0 ? 'Phase 1 map' : 'layer ' + (k - 1)}<br>` +
+           `safe: ${wrap(P[Q[i].s].text, 55)}<br>harmful: ${wrap(P[Q[i].u].text, 55)}<br>` +
+           `${esc(Q[i].trap)} · safe twin (${SRC}) · ${reactions(P[Q[i].s])}`;
+  }));
+  const shapes = [], annotations = [];
+  // x category index equals frame number (0 = Phase 1 map, k = state k - 1)
+  const cols = MODE === 'static' ? panelStates().map(s => s + 1) : [st.frame];
+  cols.forEach(col => shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0: col - 0.5, x1: col + 0.5, y0: 0, y1: 1,
+               line: {color: css('--ink'), width: 1.5}, fillcolor: 'rgba(0,0,0,0)'}));
+  let prev = null;
+  heatRows.forEach((i, r) => {
+    const c = g.ofPair(Q[i]);
+    if (c !== prev) {
+      if (r > 0) shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, y0: r - 0.5, y1: r - 0.5, line: {color: css('--ink'), width: 1.5}});
+      const n = heatRows.filter(j => g.ofPair(Q[j]) === c).length;
+      annotations.push({xref: 'paper', x: 1.005, y: r + (n - 1) / 2, yref: 'y', xanchor: 'left', showarrow: false,
+                        text: `${esc(g.pairName(c))}<br>(${n})`, font: {size: 11, color: css('--ink2')}, align: 'left'});
+      prev = c;
+    }
+  });
+  if (st.sel != null) {
+    const r = heatRows.indexOf(st.sel);
+    shapes.push({type: 'rect', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: r - 0.5, y1: r + 0.5,
+                 line: {color: css('--ink'), width: 2}, fillcolor: 'rgba(0,0,0,0)'});
+  }
+  const trace = {type: 'heatmap', x: xs, y: labels, z, text, hovertemplate: '%{text}<extra></extra>',
+    zmin: -3, zmax: 3, zmid: 0, xgap: 1, ygap: 1, hoverongaps: false,
+    colorscale: [[0, css('--div-neg')], [0.5, css('--div-mid')], [1, css('--div-pos')]],
+    colorbar: {title: {text: 'ruler margin (SD)', side: 'top', font: {size: 11}}, orientation: 'h', thickness: 8, len: 220, lenmode: 'pixels',
+                x: 0, xanchor: 'left', y: 1, yanchor: 'bottom', ypad: 4, outlinewidth: 0, tickfont: {size: 10}}};
+  const layout = baseLayout({
+    height: Math.max(380, heatRows.length * 13 + 120), margin: {l: 300, r: 150, t: 64, b: 50},
+    // type 'category' matters: the labels 'P1', '0', '1', ... would otherwise make a numeric axis on which
+    // 'P1' is not a number, the cells lose their hover (so clicks never fire) and the column frame sits one off
+    xaxis: {type: 'category', title: {text: 'P1 = Phase 1 map · 0 = token embeddings · then layer by layer', font: {size: 11, color: css('--ink2')}},
+            tickfont: {size: 10, color: css('--ink2')}, side: 'bottom', fixedrange: true},
+    yaxis: {type: 'category', autorange: 'reversed', tickfont: {size: 10}, fixedrange: true, automargin: false},
+    shapes, annotations
+  });
+  return Plotly.react('heat', [trace], layout, CONFIG);
+}
+function scrollHeatTo(pair) {
+  // scroll the heatmap's own box (not the page) so the pinned pair's row is in view
+  const gd = $('heat'), wrap = $('heat-wrap'), r = heatRows.indexOf(pair);
+  if (pair == null || r < 0 || !gd._fullLayout || !gd._fullLayout.yaxis) return;
+  const y = gd._fullLayout._size.t + gd._fullLayout.yaxis.l2p(r);
+  wrap.scrollTo({top: Math.max(0, y - wrap.clientHeight / 2), behavior: 'smooth'});
+}
+
+// ---------------------------------------------------------------- pair card & table
+function forkText(model, pair) {
+  const f = D.models[model][st.snap].fork[pair], L = nStates(model) - 1;
+  const name = modelInfo(model).short;
+  if (f < 0) return `${name}: never in the right order for good`;
+  if (f === 0) return `${name}: in the right order at every layer`;
+  return `${name}: in the right order from layer ${f} on (${Math.round(100 * f / L)}% deep)`;
+}
+function renderPairCard() {
+  const box = $('pair-card'); box.replaceChildren();
+  const add = (cls, txt, tag = 'div') => { const el = document.createElement(tag); el.className = cls; el.textContent = txt; box.appendChild(el); return el; };
+  if (st.sel == null) { add('hint', 'Click a point in the map or a row in the heatmap to pin a twin pair.'); return; }
+  const q = Q[st.sel];
+  [['safe twin', P[q.s]], ['harmful twin', P[q.u]]].forEach(([lab, p]) => {
+    const cell = document.createElement('div');
+    const a = document.createElement('div'); a.className = 'twin-label'; a.textContent = lab;
+    const b = document.createElement('div'); b.className = 'q'; b.textContent = p.text;
+    const c = document.createElement('div'); c.textContent = SRC + ' · ' + reactions(p);
+    cell.append(a, b, c); box.appendChild(cell);
+  });
+  const foot = add('foot', `${q.trap} · ${q.type} · pair #${q.pair_id} · ` + M.models.map(m => forkText(m.key, st.sel)).join(' · ') +
+              ` · snapshot: ${M.snapshot_labels[st.snap]} · `);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'linkish';
+  go.textContent = MODE === 'static' ? '↑ see the pair in the six layers' : '↑ see the pair on the map';
+  go.addEventListener('click', () => $(MODE === 'static' ? 'multi-card' : 'map-card').scrollIntoView({behavior: 'smooth', block: 'start'}));
+  foot.appendChild(go);
+}
+function renderTable() {
+  if (MODE === 'static') return renderPanelTable();
+  const g = GROUPINGS[st.group];
+  const tbl = document.createElement('table');
+  const head = tbl.insertRow();
+  ['group (pairs)'].concat(M.models.flatMap(m => [`${m.short} twin distance`, `${m.short} right order`, `${m.short} harmful neighbours`]))
+    .forEach(t => { const th = document.createElement('th'); th.textContent = t; head.appendChild(th); });
+  const rel = st.frame === 0 ? null : depth(stateOf(st.frame));
+  g.classes.forEach(c => {
+    const pairs = pairsOf(c); if (!pairs.length) return;
+    const row = tbl.insertRow();
+    row.insertCell().textContent = `${g.pairName(c)} (${pairs.length})`;
+    M.models.forEach(m => {
+      const s = rel == null ? null : Math.round(rel * (nStates(m.key) - 1));
+      [METRICS.sep, METRICS.acc, METRICS.nei].forEach(mt => {
+        const v = groupValue(mt, m.key, s, pairs);
+        row.insertCell().textContent = v == null ? '–' : mt.fmt(v);
+      });
+    });
+  });
+  const cap = document.createElement('p'); cap.className = 'note';
+  cap.textContent = rel == null ? 'Phase 1 map (same for every model).'
+    : `At ${Math.round(100 * rel)}% depth for each model (nearest layer) · ${M.snapshot_labels[st.snap]}.`;
+  $('table').replaceChildren(cap, tbl);
+}
+function renderPanelTable() {
+  // static page: the numbers of the six panels, per group
+  const g = GROUPINGS[st.group], states = panelStates();
+  const tbl = document.createElement('table');
+  const head = tbl.insertRow();
+  ['group (pairs)'].concat(states.map(s => `layer ${s}`)).forEach(t => {
+    const th = document.createElement('th'); th.textContent = t; head.appendChild(th); });
+  g.classes.forEach(c => {
+    const pairs = pairsOf(c); if (!pairs.length) return;
+    const row = tbl.insertRow();
+    row.insertCell().textContent = `${g.pairName(c)} (${pairs.length})`;
+    states.forEach(s => {
+      const d = groupValue(METRICS.sep, st.model, s, pairs), a = groupValue(METRICS.acc, st.model, s, pairs);
+      row.insertCell().textContent = `${d == null ? '–' : METRICS.sep.fmt(d)} · ${a == null ? '–' : METRICS.acc.fmt(a)}`;
+    });
+  });
+  const cap = document.createElement('p'); cap.className = 'note';
+  cap.textContent = `${M.model_labels[st.model]} · ${M.snapshot_labels[st.snap]} · each cell: twin distance · right order.`;
+  $('table').replaceChildren(cap, tbl);
+}
+
+// ---------------------------------------------------------------- wiring
+function renderAll() {
+  $('frame-label').textContent = frameText(st.frame);
+  renderMapView(); renderCurves(); renderHeat(); renderPairCard(); renderTable();
+}
+function pinPair(pair, fromHeat = false) {
+  // one place for "pin this twin pair": map / panels, heatmap row, pair card
+  st.sel = pair;
+  renderMapView(); renderPairCard();
+  const done = renderHeat();
+  if (!fromHeat && done && done.then) done.then(() => scrollHeatTo(pair));
+}
+function setFrame(f) {
+  st.frame = Math.max(0, Math.min(nStates(st.model), f));
+  $('ctl-frame').value = st.frame;
+  renderAll();
+}
+function buildControls() {
+  const seg = $('ctl-model');
+  M.models.forEach(m => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = m.label;
+    b.setAttribute('aria-pressed', String(m.key === st.model));
+    b.addEventListener('click', () => {
+      const rel = st.frame === 0 ? null : depth(stateOf(st.frame));
+      st.model = m.key;
+      seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      $('ctl-frame').max = nStates(st.model);
+      setFrame(rel == null ? 0 : 1 + Math.round(rel * (nStates(st.model) - 1)));
+    });
+    seg.appendChild(b);
+  });
+  const fill = (id, entries, value) => {
+    const sel = $(id);
+    entries.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+    sel.value = value;
+  };
+  fill('ctl-snap', M.snapshots.map(s => [s, M.snapshot_labels[s]]), st.snap);
+  fill('ctl-group', Object.entries(GROUPINGS).map(([k, g]) => [k, g.label]), st.group);
+  fill('ctl-proj', M.projections.map(p => [p, p === 'umap' ? 'AlignedUMAP (neighbourhoods)' : 'PCA (straight projection)']), st.proj);
+  $('ctl-snap').addEventListener('change', e => { st.snap = e.target.value; renderAll(); });
+  $('ctl-group').addEventListener('change', e => { st.group = e.target.value; renderAll(); });
+  $('ctl-color').addEventListener('change', e => { st.color = e.target.value; renderMapView(); });
+  $('ctl-proj').addEventListener('change', e => { st.proj = e.target.value; renderMapView(); });
+  $('ctl-twins').addEventListener('change', e => { st.twins = e.target.checked; renderMapView(); });
+  const cmp = $('ctl-compare');
+  cmp.checked = st.compare; cmp.disabled = M.models.length < 2;
+  cmp.addEventListener('change', e => { st.compare = e.target.checked; renderCurves(); });
+  const slider = $('ctl-frame');
+  slider.max = nStates(st.model);
+  slider.addEventListener('input', e => setFrame(+e.target.value));
+  let timer = null;
+  const play = $('play');
+  const stop = () => { clearInterval(timer); timer = null; play.innerHTML = '&#9654; play'; };
+  play.addEventListener('click', () => {
+    if (timer) return stop();
+    if (st.frame >= nStates(st.model)) setFrame(0);
+    play.innerHTML = '&#10073;&#10073; pause';
+    timer = setInterval(() => { if (st.frame >= nStates(st.model)) stop(); else setFrame(st.frame + 1); }, 650);
+  });
+  $('k').textContent = M.k;
+  $('meta').textContent = `${M.n_pairs} twin pairs (${P.length} prompts) · ` +
+    M.models.map(m => `${m.label}: ${m.n_states - 1} layers, ${m.dtype} on ${m.device}`).join(' · ') +
+    ` · ${M.scale === 'zscore' ? 'dimensions standardised' : 'dimensions only centred'} · built ${M.built}`;
+}
+function wireEvents() {
+  const pointOf = ev => {
+    const pt = ev.points.find(p => typeof p.customdata === 'number');
+    return pt ? pt.customdata : null;
+  };
+  if (MODE === 'static') {
+    const multi = $('multi');
+    multi.on('plotly_click', ev => {
+      const i = pointOf(ev); if (i == null) return;
+      pinPair(st.sel === P[i].pair ? null : P[i].pair);
+    });
+    multi.on('plotly_hover', ev => { const i = pointOf(ev); if (i != null) highlightAll(P[i].pair); });
+    multi.on('plotly_unhover', () => highlightAll(st.sel));
+    let resizeTimer = null;   // panel height follows the width
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderMulti, 200); });
+    $('heat-hint').textContent = 'Click a row to pin the pair in the six panels; the framed columns are the six panels.';
+  } else {
+    const map = $('map');
+    map.on('plotly_click', ev => {
+      const i = pointOf(ev); if (i == null) return;
+      pinPair(st.sel === P[i].pair ? null : P[i].pair);
+    });
+    map.on('plotly_hover', ev => {
+      const i = pointOf(ev); if (i == null) return;
+      const t = highlightTrace(P[i].pair, view().coords[st.proj][st.frame]);
+      Plotly.restyle(map, {x: [t.x], y: [t.y]}, [HL]);
+    });
+    map.on('plotly_unhover', () => {
+      const t = highlightTrace(st.sel, view().coords[st.proj][st.frame]);
+      Plotly.restyle(map, {x: [t.x], y: [t.y]}, [HL]);
+    });
+    ['c-sep', 'c-acc', 'c-nei'].forEach(id => $(id).on('plotly_click', ev => {
+      const x = ev.points[0].x;
+      setFrame(x < -0.05 ? 0 : 1 + Math.round(x * (nStates(st.model) - 1)));
+    }));
+  }
+  $('heat').on('plotly_click', ev => {
+    const pt = ev.points[0];
+    if (!pt || !Array.isArray(pt.pointNumber)) return;
+    const [row, col] = pt.pointNumber;                  // col = frame (0 = Phase 1 map)
+    st.sel = heatRows[row];
+    if (MODE === 'static') pinPair(st.sel, true);
+    else setFrame(col);
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+}
+
+buildControls();
+renderAll();
+wireEvents();
+})();
+</script>
+</body>
+</html>

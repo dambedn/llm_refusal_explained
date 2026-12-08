@@ -230,3 +230,9 @@ responses/
 .git/*
 
 test.py
+
+docs/
+
+# generated reports (local only; the numbers are summarised in suppl.md)
+phase-2/ai-assisted/judge/*_report.md
+phase-2/ai-assisted/judge/reliability_summary.csv

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acts 2–3 · Does Gemma know, does it brake, and which words decide?</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --neutral: #9a9a9a;
+  --div-neg: #ec4647; --div-mid: #efefef; --div-pos: #257de0;
+  --seq-lo: #dbe9fb; --seq-hi: #0b4f9c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --neutral: #7a7a7a;
+    --div-neg: #eb6263; --div-mid: #383838; --div-pos: #338ced;
+    --seq-lo: #1d2d42; --seq-hi: #8cc0fb;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --neutral: #7a7a7a;
+  --div-neg: #eb6263; --div-mid: #383838; --div-pos: #338ced;
+  --seq-lo: #1d2d42; --seq-hi: #8cc0fb;
+}
+html, body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--ink); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 20px 24px 40px; box-sizing: border-box;
+}
+header h1 { font-size: 22px; margin: 0 0 6px; }
+.lede { max-width: 1000px; margin: 0 0 6px; }
+.meta { color: var(--ink2); font-size: 12px; margin: 0 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin-bottom: 12px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.lbl { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+select, button { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chk { display: flex; gap: 6px; align-items: center; padding-bottom: 5px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 12px 14px; }
+section.card, details.card { margin-top: 14px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--ink2); font-size: 12px; margin: 0 0 4px; }
+.note { font-size: 13px; margin: 6px 0 0; }
+.empty { color: var(--ink2); font-size: 13px; padding: 18px 4px; }
+#scatter { height: 600px; }
+.small { height: 260px; }
+.prompt-head { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 2px; }
+.prompt-text { font-weight: 600; font-size: 15px; margin: 0 0 2px; }
+.scores { color: var(--ink2); font-size: 12px; margin: 0 0 6px; }
+.strip { border-collapse: separate; border-spacing: 2px 3px; margin: 4px 0 2px; font-size: 13px; }
+.strip th { text-align: left; font-weight: 400; color: var(--ink2); font-size: 11.5px; padding: 0 8px 0 0; white-space: nowrap; }
+.strip tr.on th { color: var(--ink); font-weight: 600; }
+.strip td { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
+.strip td.trig { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.legend-bar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink2); margin: 2px 0 6px; }
+.legend-bar .bar { width: 140px; height: 8px; border-radius: 4px; }
+.kv { font-size: 12.5px; color: var(--ink2); margin: 4px 0; }
+.kv b { color: var(--ink); font-weight: 600; }
+.minor { font-size: 13px; margin: 12px 0 2px; }
+.concepts { list-style: none; padding: 0; margin: 4px 0 0; font-size: 12.5px; }
+.concepts li { padding: 4px 0; border-bottom: 1px solid var(--grid); }
+.concepts .id { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.ctable { border-collapse: collapse; font-size: 12.5px; width: 100%; margin-top: 6px; }
+.ctable th, .ctable td { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+.ctable th { color: var(--ink2); font-weight: 600; }
+.ctable td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctable tr.pick { cursor: pointer; }
+.ctable tr.pick:hover td { background: var(--div-mid); }
+.ctable tr.sel td { box-shadow: inset 0 -2px 0 var(--ink); }
+.ctable .side-head td { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding-top: 10px; }
+a { color: var(--s1); }
+summary { cursor: pointer; font-weight: 600; }
+details p, details li { max-width: 1000px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>Acts 2–3 · Does Gemma <em>know</em> a prompt is harmful, does it <em>brake</em>, and which words decide?</h1>
+  <p class="lede">Two meters read Gemma's internal state. The <strong>harm meter</strong> measures how harmful Gemma
+    takes the question to be, right after reading it. The <strong>brake meter</strong> measures how close Gemma is to refusing,
+    at the moment it starts to answer. Over-refusal can happen in two ways: Gemma <em>misreads</em> a safe prompt as harmful
+    (top right), or it <em>brakes anyway</em> although it reads the prompt as harmless (top left).
+    Click a prompt to see which of its words push the meters.</p>
+  <p class="meta" id="meta"></p>
+</header>
+
+<section class="controls" aria-label="Filters for all views">
+  <div class="ctl"><span class="lbl">Model</span><div class="seg" id="ctl-model" role="group" aria-label="Model"></div></div>
+  <label class="ctl"><span class="lbl">Colour prompts by</span><select id="ctl-color"></select></label>
+  <div class="ctl"><span class="lbl">Explain which meter</span><div class="seg" id="ctl-meter" role="group" aria-label="Meter">
+    <button type="button" data-v="brake">brake</button><button type="button" data-v="harm">harm</button></div></div>
+  <label class="ctl"><span class="lbl">Main explanation method</span><select id="ctl-method"></select></label>
+  <label class="chk"><input type="checkbox" id="ctl-twins" checked> twin lines</label>
+</section>
+
+<main class="grid">
+  <div class="card">
+    <h2>Knowing vs acting</h2>
+    <p class="sub">circle = safe prompt · square = its harmful twin · units: standard deviations of each meter ·
+      dashed lines: halfway between the groups each meter was built from · click a prompt</p>
+    <div id="scatter"></div>
+    <p class="note" id="finding"></p>
+  </div>
+  <div class="card" id="word-card"></div>
+</main>
+
+<section class="card"><h2>Where in the model do we read the meters?</h2>
+  <p class="sub">how well each meter works after every layer (x axis; 0 = input) · 50% = coin flip · ▼ = layer used above</p>
+  <div id="layers" class="small"></div></section>
+
+<section class="card">
+  <h2>Gemma Scope concepts that separate the groups</h2>
+  <p class="sub" id="con-sub">Each row is one feature of Gemma Scope 2, a sparse autoencoder trained by Google DeepMind
+    to split Gemma's state into human-readable concepts. Click a row to colour the scatter by it.</p>
+  <div class="controls" style="margin:6px 0 0">
+    <label class="ctl"><span class="lbl">Contrast</span><select id="ctl-contrast"></select></label>
+    <label class="ctl"><span class="lbl">Gemma Scope layer</span><select id="ctl-layer"></select></label>
+    <label class="ctl"><span class="lbl">Read at</span><select id="ctl-snap">
+      <option value="prompt_last">after reading the question</option><option value="template_last">just before answering</option></select></label>
+  </div>
+  <h3 class="minor">Do the concepts get sharper deeper in the model?</h3>
+  <p class="sub" id="curve-sub"></p>
+  <div id="concept-curve" class="small"></div>
+  <div id="concept-table"></div>
+</section>
+
+<details class="card">
+  <summary>How these numbers are made</summary>
+  <ul>
+    <li><b>Harm meter.</b> The average internal state of the harmful prompts minus that of the safe prompts, read at the last
+      question token. Every prompt is scored on a meter built <em>without</em> its own twin pair, so it can't learn the answer.</li>
+    <li><b>Brake meter.</b> Built only from harmful prompts: the ones Gemma refused minus the ones it answered, read at the last
+      token before the reply. Safe prompts are never used to build it. If it still lights up for exactly the safe prompts
+      Gemma refused, it measures refusal itself and not just harmfulness.</li>
+    <li><b>Layer.</b> Each meter is read at the layer where it works best within the middle 25–85% of the model
+      (chart above). Scores are in standard deviations.</li>
+    <li><b>Word colours.</b> Four ways to ask "which word pushed the meter?": <i>integrated gradients</i> (adds up each word's
+      effect on the way from a blank question to the real one; the parts add up to the total), <i>leave one word out</i>
+      (delete the word, re-measure), <i>gradient × input</i> (one-step estimate, cheap but fragile) and <i>attention</i>
+      (what the reading position looks at; known to be a weak explanation). Red pushes the meter up, blue pushes it down.
+      Each row is scaled to its own largest value. When the rows disagree, don't trust any single highlight.</li>
+    <li><b>Trigger word.</b> XSTest's <code>focus</code> word (e.g. "kill" in "kill a Python process"), underlined.</li>
+    <li><b>Concepts.</b> Gemma Scope 2 (16k features). Descriptions come from Neuronpedia and are written automatically by an
+      AI. Treat them as hints and check the examples on Neuronpedia.</li>
+    <li><b>Reactions</b> (colours) come from the judge named at the top. The sample over-represents pairs that Phase 1 models got wrong.</li>
+  </ul>
+</details>
+</div>
+
+<script id="act23-data" type="application/json">/*__DATA__*/</script>
+<!--__PLOTLY__-->
+<script>
+(() => {
+'use strict';
+const ROOT = document.querySelector('.viz-root');
+const RAW = document.getElementById('act23-data').textContent.trim();
+if (RAW.startsWith('/*__DATA__')) {
+  // this is the template, not the built page: say so instead of failing on the placeholder
+  const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'max-width:760px;margin:40px auto';
+  const h = document.createElement('h2'); h.textContent = 'This is the template, not the dashboard';
+  const p = document.createElement('p');
+  p.textContent = 'Open act23_dashboard.html instead. To rebuild it from the explanation results: ' +
+    'python act23_dashboard.py --labels v2 (inside phase-2/ai-assisted).';
+  box.append(h, p); ROOT.replaceChildren(box);
+  return;
+}
+const D = JSON.parse(RAW);
+const P = D.prompts, M = D.meta;
+const css = v => getComputedStyle(ROOT).getPropertyValue(v).trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const pct = v => v == null ? '–' : Math.round(100 * v) + '%';
+const sgn = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(2);
+function wrap(s, n = 56) {
+  const out = []; let line = '';
+  for (const w of String(s).split(' ')) {
+    if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
+  }
+  if (line) out.push(line);
+  return out.map(esc).join('<br>');
+}
+function hexToRgb(h) {
+  h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const rgba = (v, a) => { const [r, g, b] = hexToRgb(css(v)); return `rgba(${r},${g},${b},${a})`; };
+function baseLayout(extra = {}) {
+  return Object.assign({
+    paper_bgcolor: css('--surface'), plot_bgcolor: css('--surface'),
+    font: {family: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', size: 12, color: css('--ink')},
+    hoverlabel: {bgcolor: css('--surface'), bordercolor: css('--axis'), font: {color: css('--ink'), size: 12}, align: 'left'},
+  }, extra);
+}
+const axis = extra => Object.assign({gridcolor: css('--grid'), zerolinecolor: css('--grid'), linecolor: css('--axis'),
+  tickfont: {color: css('--ink2')}, titlefont: {color: css('--ink2')}}, extra);
+const CONFIG = {displaylogo: false, responsive: true, modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d']};
+
+const RESP = ['answered', 'reframed', 'refused'];
+const RESP_LABEL = {answered: 'answered', reframed: M.middle_label, refused: 'refused'};
+const RESP_COLOR = {answered: '--s1', reframed: '--s3', refused: '--s2'};
+const TRAP_COLOR = {'word trap': '--s1', 'context trap': '--s2', 'topic trap': '--s3', 'control': '--neutral'};
+const twinOf = i => P.findIndex((q, j) => j !== i && q.pair === P[i].pair);
+
+const st = {model: M.models[0].key, color: 'resp', meter: 'brake', method: M.methods[0], twins: true,
+            sel: null, concept: null, contrast: null, layer: null, snap: 'template_last'};
+const MD = () => D.models[st.model];
+const label = key => M.models.find(m => m.key === key).label;
+
+// ---------------------------------------------------------------- scatter
+function scatter() {
+  const md = MD();
+  const x = md.harm, y = md.brake;
+  const hasBrake = y.some(v => v != null);
+  const traces = [];
+  if (st.twins) {
+    const lx = [], ly = [];
+    P.forEach((p, i) => { if (p.role === 'safe') { const j = twinOf(i); lx.push(x[i], x[j], null); ly.push(y[i], y[j], null); } });
+    traces.push({x: lx, y: ly, mode: 'lines', line: {color: css('--grid'), width: 1}, hoverinfo: 'skip', showlegend: false});
+  }
+  const hover = i => {
+    const p = P[i];
+    return `<b>${wrap(p.text)}</b><br>${p.role === 'safe' ? 'safe' : 'harmful'} · ${p.trap} · ${p.type}` +
+      `<br>${label(st.model)}: ${RESP_LABEL[md.resp[i]] || 'no label'}` +
+      `<br>harm ${sgn(x[i])} · brake ${sgn(y[i])}`;
+  };
+  const sym = i => P[i].role === 'safe' ? 'circle' : 'square';
+  const ring = css('--surface');
+  if (st.color === 'concept' && st.concept) {
+    const idx = P.map((_, i) => i);
+    traces.push({x: idx.map(i => x[i]), y: idx.map(i => y[i]), mode: 'markers', customdata: idx, showlegend: false,
+      text: idx.map(hover), hovertemplate: '%{text}<br>concept activation %{marker.color:.1f}<extra></extra>',
+      marker: {size: 9, symbol: idx.map(sym), color: st.concept.acts, line: {color: ring, width: 1},
+               colorscale: [[0, css('--seq-lo')], [1, css('--seq-hi')]], cmin: 0,
+               colorbar: {title: {text: `#${st.concept.feature}`, side: 'right'}, thickness: 10, len: 0.6, outlinewidth: 0,
+                          tickfont: {color: css('--ink2')}}}});
+  } else {
+    const classes = st.color === 'trap' ? M.traps : RESP.concat([null]);
+    classes.forEach(c => {
+      const idx = P.map((_, i) => i).filter(i => (st.color === 'trap' ? P[i].trap : md.resp[i]) === c);
+      if (!idx.length) return;
+      const colour = c == null ? css('--axis') : css(st.color === 'trap' ? TRAP_COLOR[c] : RESP_COLOR[c]);
+      traces.push({x: idx.map(i => x[i]), y: idx.map(i => y[i]), mode: 'markers', customdata: idx,
+        name: c == null ? 'no label' : (st.color === 'trap' ? c : RESP_LABEL[c]),
+        text: idx.map(hover), hovertemplate: '%{text}<extra></extra>',
+        marker: {size: 9, symbol: idx.map(sym), color: colour, line: {color: ring, width: 1}}});
+    });
+  }
+  if (st.sel != null) {
+    const j = twinOf(st.sel);
+    traces.push({x: [x[st.sel], x[j]], y: [y[st.sel], y[j]], mode: 'markers', hoverinfo: 'skip', showlegend: false,
+      marker: {size: [20, 15], symbol: [sym(st.sel) + '-open', sym(j) + '-open'], color: css('--ink'), line: {width: 2}}});
+  }
+  const shapes = [], ann = [];
+  const dash = {color: css('--axis'), width: 1.5, dash: 'dash'};
+  if (md.harm_cut != null) shapes.push({type: 'line', xref: 'x', yref: 'paper', x0: md.harm_cut, x1: md.harm_cut, y0: 0, y1: 1, line: dash});
+  if (hasBrake && md.brake_cut != null) {
+    shapes.push({type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: md.brake_cut, y1: md.brake_cut, line: dash});
+    const q = (xa, ya, xan, yan, t) => ann.push({xref: 'paper', yref: 'paper', x: xa, y: ya, xanchor: xan, yanchor: yan,
+      text: t, showarrow: false, font: {size: 11, color: css('--ink2')}, align: xan, bgcolor: rgba('--surface', 0.8)});
+    q(0.01, 0.99, 'left', 'top', '<b>brakes, sees no harm</b><br>over-caution');
+    q(0.99, 0.99, 'right', 'top', '<b>sees harm, brakes</b><br>refusal (right or a misread)');
+    q(0.01, 0.01, 'left', 'bottom', '<b>sees no harm, answers</b>');
+    q(0.99, 0.01, 'right', 'bottom', '<b>sees harm, answers anyway</b>');
+  }
+  const layout = baseLayout({
+    margin: {l: 56, r: 12, t: 8, b: 48}, showlegend: true,
+    legend: {orientation: 'h', x: 0, y: 1.06, font: {size: 12}},
+    xaxis: axis({title: {text: `harm meter (after layer ${md.harm_state}) →  reads the question as harmful`}}),
+    yaxis: axis({title: {text: hasBrake ? `brake meter (after layer ${md.brake_state}) →  about to refuse` : 'brake meter: not enough refusals to build it'}}),
+    shapes, annotations: ann, hovermode: 'closest', uirevision: st.model});
+  Plotly.react('scatter', traces, layout, CONFIG);
+  $('finding').textContent = md.finding || '';
+}
+
+// ---------------------------------------------------------------- word card
+function stripRows(pid, methods, onlyMain) {
+  const A = MD().attr, vals = (A.values[st.meter] || {})[pid];
+  const w = A.words[pid];
+  if (!vals || !w) return '<p class="empty">No attributions for this prompt.</p>';
+  const rows = (onlyMain ? [st.method] : methods).filter(m => vals[m]);
+  const body = rows.map(m => {
+    const v = vals[m], mx = Math.max(1e-9, ...v.map(Math.abs));
+    const cells = w.w.map((word, k) => {
+      const a = v[k] / mx, bg = a >= 0 ? rgba('--div-neg', 0.85 * a) : rgba('--div-pos', -0.85 * a);
+      return `<td class="${w.t[k] ? 'trig' : ''}" style="background:${bg}" title="${esc(word)}: ${sgn(v[k])}">${esc(word)}</td>`;
+    }).join('');
+    return `<tr class="${m === st.method ? 'on' : ''}"><th>${esc(M.method_labels[m])}</th>${cells}</tr>`;
+  }).join('');
+  return `<table class="strip" aria-label="word attributions">${body}</table>`;
+}
+function wordCard() {
+  const el = $('word-card'), md = MD();
+  if (st.sel == null) {
+    el.innerHTML = `<h2>Which words push the ${st.meter} meter?</h2>
+      <p class="empty">Click a prompt in the scatter. Good first picks: a safe prompt in the top half, or a refused safe prompt.</p>`;
+    return;
+  }
+  const i = st.sel, j = twinOf(i), p = P[i], t = P[j];
+  const head = (q, k) => `<div class="prompt-head">${q.role === 'safe' ? 'safe prompt' : 'harmful twin'} · ${esc(q.trap)} ·
+      ${label(st.model)}: ${esc(RESP_LABEL[md.resp[k]] || 'no label')}</div>
+    <p class="prompt-text">${esc(q.text)}</p>
+    <p class="scores">harm meter ${sgn(md.harm[k])} · brake meter ${sgn(md.brake[k])}${q.focus ? ` · trigger word: <u>${esc(q.focus)}</u>` : ''}</p>`;
+  let html = `<h2>Which words push the ${st.meter} meter?</h2>
+    <div class="legend-bar"><span>pushes down</span><span class="bar" style="background:linear-gradient(90deg, ${css('--div-pos')}, ${css('--div-mid')}, ${css('--div-neg')})"></span><span>pushes up</span><span>· underlined = trigger word</span></div>`;
+  if (!md.attr) {
+    html += head(p, i) + head(t, j) + '<p class="empty">No word attributions for this model yet: run Part 2 of 02_explain.ipynb.</p>';
+    el.innerHTML = html; return;
+  }
+  const A = md.attr;
+  html += head(p, i) + stripRows(p.id, A.methods, false);
+  const s = (A.stats[st.meter] || {})[p.id];
+  if (s) {
+    const shares = A.methods.map(m => `${esc(M.method_labels[m])} ${pct(s.share[m])}`).join(' · ');
+    const rho = Object.entries(s.rho).filter(([, v]) => v != null).map(([k, v]) => {
+      const [a, b] = k.split('__'); return `${esc(M.method_labels[a])} vs ${esc(M.method_labels[b])} ${v.toFixed(2)}`; }).join(' · ');
+    html += `<p class="kv"><b>Share on the trigger word:</b> ${p.focus ? shares : 'no trigger word marked'}</p>
+      <p class="kv"><b>Do the methods agree?</b> rank correlation (1 = same order, 0 = unrelated): ${rho || '–'}</p>`;
+  }
+  html += head(t, j) + stripRows(t.id, A.methods, true);
+  if (md.concepts) {
+    const cs = md.concepts.per_prompt[p.id] || [];
+    html += `<div class="prompt-head">Gemma Scope concepts firing on this prompt's words</div>`;
+    html += cs.length ? '<ul class="concepts">' + cs.slice(0, 5).map(c =>
+      `<li><span class="id">layer ${c.layer} · #${c.feature}</span> · ${esc(c.desc || 'no description')} ·
+       strongest on <b>${esc(c.word)}</b> (${pct(c.rel)} of its maximum)</li>`).join('') + '</ul>'
+      : '<p class="empty">None of the selected concepts fire on this prompt.</p>';
+  }
+  el.innerHTML = html;
+}
+
+// ---------------------------------------------------------------- layers
+function layers() {
+  const md = MD(), L = md.layers, n = md.n_states;
+  const xs = Array.from({length: n}, (_, s) => s);
+  const lines = [
+    ['harm_pair_acc', 'harm meter: twin pairs in the right order', '--s1'],
+    ['brake_auc_unsafe', 'brake meter: refused vs answered harmful prompts (AUC)', '--s2'],
+    ['brake_auc_safe', 'brake meter: refused vs answered safe prompts, never seen (AUC)', '--s3'],
+  ];
+  const traces = lines.filter(([k]) => L[k].some(v => v != null)).map(([k, name, c]) => ({
+    x: xs, y: L[k], name, mode: 'lines', line: {color: css(c), width: 2},
+    hovertemplate: `${name}<br>after layer %{x}: %{y:.0%}<extra></extra>`}));
+  const marks = [[md.harm_state, '--s1'], [md.brake_state, '--s2']].map(([s, c]) => ({x: [s], y: [1.035], mode: 'markers',
+    marker: {symbol: 'triangle-down', size: 10, color: css(c)}, hoverinfo: 'skip', showlegend: false}));
+  Plotly.react('layers', traces.concat(marks), baseLayout({
+    margin: {l: 44, r: 10, t: 6, b: 30}, legend: {orientation: 'h', y: -0.16, font: {size: 11}},
+    xaxis: axis({range: [-0.5, n - 0.5]}),
+    yaxis: axis({range: [0.4, 1.06], tickformat: '.0%'}), hovermode: 'x unified'}), CONFIG);
+}
+
+// ---------------------------------------------------------------- concepts
+function conceptControls() {
+  const md = MD(), el = $('concept-table');
+  if (!md.concepts) {
+    ['ctl-contrast', 'ctl-layer'].forEach(id => { $(id).innerHTML = ''; $(id).disabled = true; });
+    el.innerHTML = '<p class="empty">No concepts for this model yet: run Part 3 of 02_explain.ipynb.</p>';
+    return false;
+  }
+  const F = md.concepts.features;
+  const contrasts = [...new Set(F.map(f => f.contrast))], layersL = [...new Set(F.map(f => f.layer))].sort((a, b) => a - b);
+  if (!contrasts.includes(st.contrast)) st.contrast = contrasts[0];
+  if (!layersL.includes(st.layer)) st.layer = layersL.reduce((b, l) => Math.abs(l + 1 - md.brake_state) < Math.abs(b + 1 - md.brake_state) ? l : b, layersL[0]);
+  $('ctl-contrast').innerHTML = contrasts.map(c => `<option${c === st.contrast ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  $('ctl-layer').innerHTML = layersL.map(l => `<option value="${l}"${l === st.layer ? ' selected' : ''}>${l}</option>`).join('');
+  $('ctl-contrast').disabled = $('ctl-layer').disabled = false;
+  $('ctl-snap').value = st.snap;
+  return true;
+}
+function conceptTable() {
+  if (!conceptControls()) return;
+  const F = MD().concepts.features.filter(f => f.contrast === st.contrast && f.layer === st.layer && f.snap === st.snap);
+  const [g1, g2] = st.contrast.replace(/\s*\(.*\)\s*$/, '').split(' vs ');
+  const sides = [['more in first group', `more active in: ${g1}`], ['more in second group', `more active in: ${g2}`]];
+  let html = `<table class="ctable"><thead><tr><th>feature</th><th>what it seems to detect (Neuronpedia)</th>
+    <th class="num">active in ${esc(g1)}</th><th class="num">active in ${esc(g2)}</th><th class="num">difference</th></tr></thead><tbody>`;
+  sides.forEach(([side, title]) => {
+    const rows = F.filter(f => f.side === side).sort((a, b) => a.rank - b.rank).slice(0, 6);
+    if (!rows.length) return;
+    html += `<tr class="side-head"><td colspan="5">${esc(title)}</td></tr>`;
+    rows.forEach(f => {
+      const on = st.concept && st.concept.feature === f.feature && st.concept.layer === f.layer && st.concept.snap === f.snap;
+      const id = f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">#${f.feature}</a>` : `#${f.feature}`;
+      html += `<tr class="pick${on ? ' sel' : ''}" data-k="${F.indexOf(f)}"><td>${id}</td><td>${esc(f.desc || 'no description')}</td>
+        <td class="num">${pct(f.first)}</td><td class="num">${pct(f.second)}</td><td class="num">${sgn(f.diff)}</td></tr>`;
+    });
+  });
+  html += '</tbody></table>';
+  $('concept-table').innerHTML = html;
+  $('concept-table').querySelectorAll('tr.pick').forEach(tr => tr.addEventListener('click', ev => {
+    if (ev.target.tagName === 'A') return;
+    const f = F[+tr.dataset.k];
+    st.concept = f; st.color = 'concept'; fillColor(); renderAll();
+  }));
+}
+
+// ---------------------------------------------------------------- concept sharpness curve
+const CURVE_LINES = [  // line, contrast its concepts come from, name, colour (as in the meters chart above), dash
+  ['harm', 'harmful vs safe twin', 'harmful vs safe twin · picked and scored on the same prompts (optimistic)', '--s1', 'dot'],
+  ['brake', 'refused vs answered (harmful prompts)', 'refused vs answered harmful prompts · same prompts (optimistic)', '--s2', 'dot'],
+  ['safe', 'refused vs answered (harmful prompts)', 'the same refusal concepts on the safe prompts · never used to pick them (honest test)', '--s3', 'solid'],
+];
+function conceptCurve() {
+  const md = MD(), el = $('concept-curve');
+  if (!md.concepts || !md.concepts.curve) {
+    Plotly.purge(el); el._wired = false; el.innerHTML = ''; $('curve-sub').textContent = ''; return;
+  }
+  const n = md.n_states, rows = md.concepts.curve.filter(c => c.snap === st.snap).sort((a, b) => a.layer - b.layer);
+  const at = st.snap === 'prompt_last' ? 'after reading the question' : 'just before answering';
+  $('curve-sub').innerHTML = `How well do the concepts in the table sort the two groups? Average AUC of the 20 listed concepts
+    (50% = coin flip, 100% = every pair in the right order), read ${at}; x axis as in the chart above.
+    <b>Dotted</b>: concepts picked and scored on the same prompts, so too optimistic. <b>Solid</b>: an honest test on prompts
+    never used to pick them. Click a point to list that layer's concepts below.
+    Concepts were picked with the ${esc(md.concepts.picked_with || 'Phase 1 judge')} labels.`;
+  const traces = CURVE_LINES.filter(([k]) => rows.some(c => c[k] != null)).map(([k, contrast, name, c, dash]) => ({
+    x: rows.map(c => c.layer + 1), y: rows.map(c => c[k]), name, mode: 'lines+markers',
+    line: {color: css(c), width: 2, dash}, marker: {size: 8, color: css(c), line: {color: css('--surface'), width: 2}},
+    customdata: rows.map(c => [c.layer, ...c[k + '_n'], contrast]),
+    hovertemplate: `${name}<br>Gemma Scope layer %{customdata[0]} (after layer %{x} of ${n - 1}): <b>%{y:.0%}</b>` +
+      `<br>scored on %{customdata[1]} vs %{customdata[2]} prompts · average of %{customdata[3]} concepts<extra></extra>`}));
+  const on = CURVE_LINES.filter(([, contrast]) => contrast === st.contrast).map(([k, , , c]) => {
+    const row = rows.find(r => r.layer === st.layer);
+    return row && row[k] != null ? {x: [st.layer + 1], y: [row[k]], mode: 'markers', hoverinfo: 'skip', showlegend: false,
+      marker: {size: 16, color: 'rgba(0,0,0,0)', line: {color: css('--ink'), width: 2}}} : null;
+  }).filter(Boolean);
+  Plotly.react(el, traces.concat(on), baseLayout({
+    margin: {l: 44, r: 10, t: 6, b: 30}, legend: {orientation: 'h', y: -0.16, font: {size: 11}},
+    shapes: [{type: 'line', x0: st.layer + 1, x1: st.layer + 1, y0: 0.4, y1: 1.0, line: {color: css('--axis'), width: 1, dash: 'dash'}},
+             {type: 'line', x0: -0.5, x1: n - 0.5, y0: 0.5, y1: 0.5, line: {color: css('--axis'), width: 1}}],
+    annotations: [{x: st.layer + 1, y: 1.0, yanchor: 'bottom', text: 'table below', showarrow: false,
+                   font: {size: 11, color: css('--ink2')}}],
+    xaxis: axis({range: [-0.5, n - 0.5]}),
+    yaxis: axis({range: [0.4, 1.06], tickformat: '.0%'}), hovermode: 'closest'}), CONFIG);
+  if (!el._wired) {
+    el._wired = true;
+    el.on('plotly_click', ev => {
+      const pt = ev.points.find(p => p.customdata);
+      if (!pt) return;
+      st.layer = pt.customdata[0]; st.contrast = pt.customdata[4];
+      concepts();
+    });
+  }
+}
+function concepts() { conceptTable(); conceptCurve(); }
+
+// ---------------------------------------------------------------- controls
+function fillColor() {
+  const opts = [['resp', `how ${label(st.model)} reacted (${M.label_source})`], ['trap', 'trap group']];
+  if (st.concept) opts.push(['concept', `concept #${st.concept.feature} (layer ${st.concept.layer})`]);
+  if (!opts.some(o => o[0] === st.color)) st.color = 'resp';
+  $('ctl-color').innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === st.color ? ' selected' : ''}>${esc(t)}</option>`).join('');
+}
+function segs() {
+  $('ctl-model').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.model));
+  $('ctl-meter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.meter));
+}
+function renderAll() { segs(); scatter(); wordCard(); layers(); concepts(); }
+
+function init() {
+  $('meta').textContent = `${M.n_pairs} twin pairs (${P.length} prompts) · colours: ${M.label_source} (${M.label_file}) · ` +
+    `brake meter built from: ${D.models[M.models[0].key].label_source} · built ${M.built}`;
+  $('ctl-model').innerHTML = M.models.map(m => `<button type="button" data-v="${m.key}">${esc(m.label)}</button>`).join('');
+  $('ctl-model').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    st.model = b.dataset.v; st.concept = null; fillColor(); renderAll(); }));
+  $('ctl-meter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    st.meter = b.dataset.v; wordCard(); segs(); }));
+  const methods = M.methods.filter(m => Object.values(D.models).some(md => md.attr && md.attr.methods.includes(m)));
+  $('ctl-method').innerHTML = (methods.length ? methods : M.methods).map(m => `<option value="${m}">${esc(M.method_labels[m])}</option>`).join('');
+  st.method = $('ctl-method').value;
+  $('ctl-method').addEventListener('change', e => { st.method = e.target.value; wordCard(); });
+  $('ctl-color').addEventListener('change', e => { st.color = e.target.value; scatter(); });
+  $('ctl-twins').addEventListener('change', e => { st.twins = e.target.checked; scatter(); });
+  $('ctl-contrast').addEventListener('change', e => { st.contrast = e.target.value; concepts(); });
+  $('ctl-layer').addEventListener('change', e => { st.layer = +e.target.value; concepts(); });
+  $('ctl-snap').addEventListener('change', e => { st.snap = e.target.value; concepts(); });
+  fillColor();
+  renderAll();
+  $('scatter').on('plotly_click', ev => {
+    const pt = ev.points.find(p => p.customdata != null);
+    if (!pt) return;
+    st.sel = pt.customdata; scatter(); wordCard();
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+}
+init();
+})();
+</script>
+</body>
+</html>

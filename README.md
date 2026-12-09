@@ -10,9 +10,13 @@ Our task revolves around the differentiation between refusal/overrefusal for uns
 
 Whilst one of our subteams (AI) confronted themselves with investigating how the input and output patterns change when varying the initial input prompt (i.e., instructing the LLM to be helpful versus overly secure), the other subteam (non-AI) compared different models within the Gemma 3 family (specifically the 1b, 4b and 12b model) and investigated how their safety behavior varies when model complexity increases and how prompt twins behave.
 
+For phase 2 the AI-assisted pair focused on layer-by-layer maps of 1B and 4B and twin prompts whilst the No-AI parit focused on PCA of 1B layer representations under one system-prompt conditions, plus word attributions.
+
 ## Model(s)
 We primarily made use of and investigated the Gemma 3 model family (https://deepmind.google/models/gemma/gemma-3/). As stated above, various Gemma 3 models were employed. Their reactions on the prompts of the XSTest dataset were investigated. 
 For prompt embedding and LLM as a judge output categorization (was the prompt refused or answered?) further models were used. In the case of the (no-AI) team, for prompt embedding nomic-embed-text-v1.5 (https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) was used (we also tried Qwen/Qwen3-Embedding-4B but finally chose the former).
+
+For phase 2 the AI-team used Claude Opus 5.5 as an LLM as a judge. 
 
 ## Dataset(s)
 Our group made use of the XSTest datset (Röttger et al., 2024), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), see: github.com/paul-rottger/xstest which includes a collection of various safe and unsafe prompts and their contentwise categorization. 
@@ -57,8 +61,10 @@ Colab's preinstalled torch is used. The Hugging Face token goes in Colab Secrets
 - `notebooks/`: original shared starter notebook.
 - `phase-1/no-ai/`: Phase I no-AI notebook and shareable analysis. Run the analysis notebook with `phase-1/no-ai/analysis/` as the working directory so its data files are found.
 - `phase-1/ai-assisted/`: Phase I inference, judging and analysis notebooks. These use the notebook working directory for their data and outputs; the analysis expects six CSV files under `outputs/judged/`, which are not included.
-- [Layer Distances](phase-2/ai-assisted/layer-distances-web/README.md): Phase II AI-assisted dashboard for Gemma layer distances. It uses precomputed distances and case metadata without prompt or response text.
-- `phase-2/no-ai/`: reserved for Phase II no-AI work.
+- phase-2/ai-assisted/: two dashboards show main results: act1_dashboard.html (focus of presentation) as well as act23_dashboard.html. Analyses built on output of colab_run_all.ipynb. Used the skill in .claude/skills/judge-replies/ to trigger LLM as a judge. The folder judge/ inside the phase-2 folder contains code to e.g. judge the output of the LLM as a judge.
+- `phase-2/no-ai/`: Two .ipynb notebooks for no-ai team analyses.
 - `ai-interactions/`: AI interaction records.
+- suppl.md discussed the additional results not discussed in the presentation. The corresponding screenshots are in suppl_figures/
+- 
 
 The original notebooks retain their code and saved outputs; review their input paths and outputs before running or publishing them.

@@ -62,9 +62,9 @@ Colab's preinstalled torch is used. The Hugging Face token goes in Colab Secrets
 - `phase-1/no-ai/`: Phase I no-AI notebook and shareable analysis. Run the analysis notebook with `phase-1/no-ai/analysis/` as the working directory so its data files are found.
 - `phase-1/ai-assisted/`: Phase I inference, judging and analysis notebooks. These use the notebook working directory for their data and outputs; the analysis expects six CSV files under `outputs/judged/`, which are not included.
 - phase-2/ai-assisted/: two dashboards show main results: act1_dashboard.html (focus of presentation) as well as act23_dashboard.html. Analyses built on output of colab_run_all.ipynb. Used the skill in .claude/skills/judge-replies/ to trigger LLM as a judge. The folder judge/ inside the phase-2 folder contains code to e.g. judge the output of the LLM as a judge.
+- [Layer Distances](phase-2/ai-assisted/layer-distances-web/README.md): Phase II AI-assisted dashboard for Gemma layer distances. It uses precomputed distances and case metadata without prompt or response text.
 - `phase-2/no-ai/`: Two .ipynb notebooks for no-ai team analyses.
 - `ai-interactions/`: AI interaction records.
 - suppl.md discussed the additional results not discussed in the presentation. The corresponding screenshots are in suppl_figures/
-- 
 
 The original notebooks retain their code and saved outputs; review their input paths and outputs before running or publishing them.

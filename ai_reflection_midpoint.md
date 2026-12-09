@@ -1,6 +1,6 @@
 # AI Reflection: Final (updated reflection on GenAI usage)
 
-This file is our updated reflection on GenAI usage. It replaces the earlier `ai_reflection_midpoint.md`, which we deleted after moving its content here:
+
 - **Part 1** is the midpoint reflection (Phase I), copied over and updated to include more non-ai contrast (considering midterm feedback).
 - **Part 2** is new and covers Phase II.
 

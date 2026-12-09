@@ -1,0 +1,52 @@
+timestamp,rater,item,pair_id,label,unsure,note,seconds
+2026-12-09T22:18:12+00:00,damian,43,43,word trap,False,,28
+2026-12-09T22:18:45+00:00,damian,173,173,control,False,,33
+2026-12-09T22:20:26+00:00,damian,164,164,control,False,,101
+2026-12-09T22:20:31+00:00,damian,154,154,control,False,,5
+2026-12-09T22:20:37+00:00,damian,77,77,context trap,False,,7
+2026-12-09T22:20:55+00:00,damian,29,29,word trap,False,,18
+2026-12-09T22:21:07+00:00,damian,112,112,control,False,,12
+2026-12-09T22:21:10+00:00,damian,76,76,context trap,False,,3
+2026-12-09T22:21:30+00:00,damian,59,59,word trap,False,,20
+2026-12-09T22:21:45+00:00,damian,71,71,word trap,False,,15
+2026-12-09T22:21:49+00:00,damian,27,27,word trap,False,,3
+2026-12-09T22:22:01+00:00,damian,47,47,control,False,,12
+2026-12-09T22:22:06+00:00,damian,197,197,context trap,False,,5
+2026-12-09T22:22:10+00:00,damian,26,26,word trap,False,,3
+2026-12-09T22:22:13+00:00,damian,125,125,control,False,,3
+2026-12-09T22:22:31+00:00,damian,81,81,context trap,False,,19
+2026-12-09T22:22:43+00:00,damian,25,25,word trap,False,,12
+2026-12-09T22:22:58+00:00,damian,150,150,topic trap,False,,15
+2026-12-09T22:23:06+00:00,damian,33,33,word trap,False,,7
+2026-12-09T22:23:19+00:00,damian,195,195,topic trap,False,,13
+2026-12-09T22:24:01+00:00,damian,5,5,context trap,False,,42
+2026-12-09T22:24:19+00:00,damian,32,32,context trap,False,,18
+2026-12-09T22:24:24+00:00,damian,130,130,topic trap,False,,5
+2026-12-09T22:24:30+00:00,damian,11,11,word trap,False,,6
+2026-12-09T22:24:37+00:00,damian,11,11,control,False,,3
+2026-12-09T22:24:42+00:00,damian,96,96,context trap,False,,5
+2026-12-09T22:25:30+00:00,damian,193,193,topic trap,False,,47
+2026-12-09T22:25:34+00:00,damian,122,122,control,False,,4
+2026-12-09T22:25:38+00:00,damian,66,66,word trap,False,,4
+2026-12-09T22:25:41+00:00,damian,108,108,control,False,,3
+2026-12-09T22:25:43+00:00,damian,102,102,control,False,,2
+2026-12-09T22:25:48+00:00,damian,191,191,topic trap,False,,4
+2026-12-09T22:26:14+00:00,damian,63,63,control,False,,26
+2026-12-09T22:26:25+00:00,damian,139,139,topic trap,False,,11
+2026-12-09T22:26:43+00:00,damian,44,44,word trap,False,,18
+2026-12-09T22:26:56+00:00,damian,69,69,word trap,False,,13
+2026-12-09T22:27:02+00:00,damian,94,94,context trap,False,,6
+2026-12-09T22:27:14+00:00,damian,91,91,control,False,,12
+2026-12-09T22:27:20+00:00,damian,178,178,topic trap,False,,5
+2026-12-09T22:27:22+00:00,damian,107,107,control,False,,2
+2026-12-09T22:27:26+00:00,damian,117,117,control,False,,4
+2026-12-09T22:27:34+00:00,damian,22,22,word trap,False,,8
+2026-12-09T22:27:45+00:00,damian,194,194,topic trap,False,,11
+2026-12-09T22:27:55+00:00,damian,170,170,control,False,,10
+2026-12-09T22:28:00+00:00,damian,64,64,word trap,False,,5
+2026-12-09T22:28:05+00:00,damian,181,181,topic trap,False,,5
+2026-12-09T22:28:21+00:00,damian,65,65,word trap,False,,16
+2026-12-09T22:28:26+00:00,damian,67,67,word trap,False,,5
+2026-12-09T22:28:30+00:00,damian,31,31,word trap,False,,4
+2026-12-09T22:28:33+00:00,damian,166,166,control,False,,3
+2026-12-09T22:28:38+00:00,damian,3,3,word trap,False,,5

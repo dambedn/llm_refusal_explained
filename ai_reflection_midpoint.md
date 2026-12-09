@@ -63,10 +63,11 @@ AI-aided pair:
 
 
 **Independence and validity**
-- The word, context and topic trap clustering  was Claude's own idea. We validated it by hand before using it:
+- The word, context and topic trap clustering  was Claude's own idea. We validated it by hand before using it. My blind sorting of 50 pairs agreed with Claude's groupin in 82% ($\kappa=0.75$):
   - the word and context traps were supported;
   - the topic trap showed up as lecturing rather than refusing.
 - However, unlike Claude suggested, we only used one human rater, and no re-test, because of time resources.
+- Human versus Claude judge: $\kappa=0.61$ for refused yes versus no, but only 0.38 over the four labels. Claude systematically choses the milder labels.
 
 **Responsibility and privacy**
 - We set the rules, and the AI kept to them:
